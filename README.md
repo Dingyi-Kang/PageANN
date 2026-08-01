@@ -57,16 +57,6 @@ bash sift1M/search_laann_sift1m.sh
 
 See **[sift1M/build_laann_sift1m.sh](sift1M/build_laann_sift1m.sh)** and **[sift1M/search_laann_sift1m.sh](sift1M/search_laann_sift1m.sh)** for full parameter details.
 
-## Credits
-
-LAANN is built on top of [PageANN](https://github.com/Dingyi-Kang/PageANN), which in turn builds on Microsoft Research's DiskANN:
-- PageANN repository: https://github.com/Dingyi-Kang/PageANN
-- DiskANN repository: https://github.com/microsoft/DiskANN
-- Original DiskANN paper: Subramanya et al., "DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node", NeurIPS 2019
-
-**Original DiskANN**: Copyright (c) Microsoft Corporation  
-**PageANN / LAANN modifications**: Copyright (c) 2025 Dingyi Kang
-
 ## Authors
 
 **Dingyi Kang** — University of Texas at Dallas  
@@ -81,7 +71,6 @@ MIT License — see [LICENSE](LICENSE) file for details.
 
 This project contains:
 - DiskANN components: Copyright (c) Microsoft Corporation
-- PageANN / LAANN modifications: Copyright (c) 2025 Dingyi Kang
 
 ## Building LAANN
 
