@@ -106,7 +106,7 @@ For detailed workflow and command-line instructions, see:
 - `generate_laann_graph`: Convert Vamana index to LAANN page-graph format with nav-graph construction
 - `generate_page_graph`: Convert Vamana index to PageANN page-graph format (baseline)
 - `recommend_vamana_graph_degree`: Recommend optimal graph degree parameters for a given memory budget
-- `search_disk_index`: Search the LAANN or PageANN index
+- `search_disk_index`: Search the LAANN index
 
 ### Utility Tools
 
@@ -121,4 +121,4 @@ Contributions are welcome. Please feel free to submit issues or pull requests.
 
 ## Acknowledgments
 
-Special thanks to Microsoft Research for open-sourcing DiskANN, and to the PageANN authors, which form the foundation of this work.
+Special thanks to Microsoft Research for open-sourcing DiskANN.
