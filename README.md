@@ -4,7 +4,7 @@ An I/O-aware disk-based approximate nearest neighbor search system that co-optim
 
 ## About
 
-LAANN extends [PageANN](https://github.com/Dingyi-Kang/PageANN) with three complementary techniques that make graph search explicitly I/O-aware:
+With three complementary techniques, LAANN makes graph search explicitly I/O-aware:
 
 - **Look-ahead search**: Adapts the search strategy across query phases — prioritizing in-memory neighbors in the approach phase to reduce wasted I/Os, and maximizing I/O parallelism in the convergence phase to minimize tail latency.
 - **Priority I/O–CPU pipeline**: Fills CPU idle time during I/O waits with deferred work ordered by relevance to the next I/O decision, supported by a customized candidate pool with an overflow area.
