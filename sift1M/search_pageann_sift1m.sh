@@ -12,9 +12,11 @@ BUILD_DIR="${SCRIPT_DIR}/../build"
 
 # ---- Set these after running build_pageann_sift1m.sh ----
 # The build script prints the exact INDEX_PREFIX to use — copy it here.
-# Current build params: R=42, L=120, PQ=128, PGD=6 vectors/page
-INDEX_PREFIX="${SCRIPT_DIR}/index/vamana_sift1M_R42_L120_PQ128_PGD6_PageANN"
-GT_FILE="${SCRIPT_DIR}/sift_groundtruth.bin"
+# Current build params: R=42, L=120, PQ=128, max page degree (PGD)=255, 6 vectors/page
+INDEX_PREFIX="${SCRIPT_DIR}/index/vamana_sift1M_R42_L120_PQ128_PGD255_PageANN"
+# PageANN renumbers nodes, so use the translated GT written by the build script
+# (not the original sift_groundtruth.bin, which would report ~0 recall).
+GT_FILE="${INDEX_PREFIX}_gt"
 QUERY_FILE="${SCRIPT_DIR}/sift_query.bin"
 
 # ---- Search parameters ----
@@ -41,9 +43,11 @@ echo "=== Pre-flight check ==="
 [ -x "${SEARCH}" ] || { echo "ERROR: search_disk_index not found at ${SEARCH}"; exit 1; }
 [ -f "${INDEX_PREFIX}.index" ] || { echo "ERROR: index not found: ${INDEX_PREFIX}.index"; echo "  Run build_pageann_sift1m.sh first and update INDEX_PREFIX in this script."; exit 1; }
 [ -f "${QUERY_FILE}" ] || { echo "ERROR: query file not found: ${QUERY_FILE}"; exit 1; }
+[ -f "${GT_FILE}" ] || { echo "ERROR: ground truth not found: ${GT_FILE}"; echo "  Run build_pageann_sift1m.sh (step 4 writes the PageANN-ID ground truth)."; exit 1; }
 echo "  OK  search_disk_index"
 echo "  OK  ${INDEX_PREFIX}.index"
 echo "  OK  ${QUERY_FILE}"
+echo "  OK  ${GT_FILE}"
 
 mkdir -p "$(dirname "${LOG_FILE}")"
 echo ""

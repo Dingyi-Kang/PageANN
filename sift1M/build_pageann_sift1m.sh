@@ -6,6 +6,8 @@
 #   1. Build Vamana disk index
 #   2. Generate PageANN page graph
 #   3. Build in-memory nav graph
+#   4. Translate ground truth to PageANN IDs (PageANN renumbers nodes, so the
+#      original sift_groundtruth.bin cannot be used for recall directly)
 #
 # Run from the DynaANN root:
 #   bash sift1M/build_pageann_sift1m.sh
@@ -25,6 +27,7 @@ IVECS_TO_BIN="${BUILD_DIR}/apps/utils/ivecs_to_bin"
 BUILD_VAMANA="${BUILD_DIR}/apps/build_vamana_disk_index"
 GEN_PAGE="${BUILD_DIR}/apps/generate_page_graph"
 BUILD_NAV="${BUILD_DIR}/apps/utils/build_pageann_nav_graph"
+COMPUTE_GT="${BUILD_DIR}/apps/utils/compute_groundtruth"
 
 # ---- Dataset ----
 DATA_TYPE="float"
@@ -84,7 +87,7 @@ MISSING=0
 check_file() { [ -f "$1" ] && echo "  OK      $1" || { echo "  MISSING $1"; MISSING=$((MISSING+1)); }; }
 check_exe()  { [ -x "$1" ] && echo "  OK      $1" || { echo "  MISSING $1"; MISSING=$((MISSING+1)); }; }
 check_exe "${FVECS_TO_BIN}"; check_exe "${IVECS_TO_BIN}"
-check_exe "${BUILD_VAMANA}"; check_exe "${GEN_PAGE}"; check_exe "${BUILD_NAV}"
+check_exe "${BUILD_VAMANA}"; check_exe "${GEN_PAGE}"; check_exe "${BUILD_NAV}"; check_exe "${COMPUTE_GT}"
 check_file "${BASE_FVECS}"; check_file "${QUERY_FVECS}"; check_file "${GT_IVECS}"
 [ "${MISSING}" -gt 0 ] && { echo "ERROR: ${MISSING} item(s) missing."; exit 1; }
 echo "All checks passed."
@@ -158,15 +161,32 @@ run_step "build_pageann_nav_graph" "${LOG_DIR}/step3_nav_graph.log" \
     --alpha "${NAV_ALPHA}" \
     -T "${NAV_THREADS}"
 
+# ---- Step 4: Translate ground truth to PageANN IDs ----
+# generate_page_graph reorders vectors into pages and assigns new IDs, and search
+# returns these new IDs. Remap the original GT through the id map (no k-NN recompute).
+PAGEANN_GT="${PAGEANN_PREFIX}_gt"
+run_step "translate ground truth IDs" "${LOG_DIR}/step4_translate_gt.log" \
+    "${COMPUTE_GT}" \
+    --data_type "${DATA_TYPE}" \
+    --dist_fn   "${DIST_FN}" \
+    --base_file  "${BASE_BIN}" \
+    --query_file "${QUERY_BIN}" \
+    --gt_file    "${PAGEANN_GT}" \
+    --K 100 \
+    --id_map_file    "${PAGEANN_PREFIX}_original_to_new_ids_map.bin" \
+    --vamana_gt_file "${GT_BIN}" \
+    --skip_knn
+
 echo ""
 echo "###################################################"
 echo "# Build complete."
 echo "#"
 echo "# Final index prefix : ${PAGEANN_PREFIX}"
-echo "# Ground truth file  : ${GT_BIN}"
+echo "# Ground truth file  : ${PAGEANN_GT}"
 echo "# Query file         : ${QUERY_BIN}"
 echo "# Logs               : ${LOG_DIR}/"
 echo "#"
 echo "# Use these in search_pageann_sift1m.sh:"
 echo "#   INDEX_PREFIX=\"${PAGEANN_PREFIX}\""
+echo "#   GT_FILE=\"${PAGEANN_GT}\""
 echo "###################################################"
