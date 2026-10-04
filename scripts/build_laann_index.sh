@@ -18,7 +18,7 @@ set -euo pipefail
 # CONFIGURE — fill in these paths and parameters
 # ============================================================
 
-BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/DynaANN/build")"
+BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/PageANN/build")"
 
 # Where to write the Vamana index and the finished LAANN index
 VAMANA_OUTPUT_DIR="/mnt/nvme/<dataset>/diskann"
@@ -90,7 +90,7 @@ NAV_SAMPLES=1
 #
 # DO_FSORT=false → pages NOT reordered. You must separately remap the GT using:
 #                  apps/utils/compute_groundtruth --skip_knn
-#                    --id_map_file <prefix>_new_to_old_ids_map.bin
+#                    --id_map_file <prefix>_original_to_new_ids_map.bin
 #                    --vamana_gt_file <original_gt>
 #                    --gt_file <output_gt>
 #                  Search must use: --index_path_prefix <prefix>  (no _fsort)
@@ -98,7 +98,12 @@ NAV_SAMPLES=1
 DO_FSORT=true
 SAMPLE_RATIO=0.01
 ORIG_PQ_COMPRESSED="${VAMANA_PREFIX}_pq_compressed.bin"
-ORIG_GT="${VAMANA_PREFIX}_gt.bin"   # ground truth produced by build_vamana_disk_index
+# ORIG_GT: ground truth for QUERY against BASE_DATA, using ORIGINAL vector IDs
+#   (bin format: [npts u32][K u32][ids u32...][dists f32...]). build_vamana_disk_index
+#   does not produce it. Use the dataset's provided GT, or compute it with:
+#     ./build/apps/utils/compute_groundtruth --data_type <type> --dist_fn <fn> \
+#       --base_file <base.bin> --query_file <query.bin> --gt_file <out_gt> --K 100
+ORIG_GT="/path/to/original_gt.bin"
 
 # ============================================================
 # (nothing to edit below this line)
@@ -122,7 +127,7 @@ check_exe()  { [ -x "$1" ] && echo "  OK      $1" || { echo "  MISSING $1"; MISS
 echo "Binaries:"
 check_exe "${BUILD_VAMANA}"; check_exe "${GEN_LAANN}"; check_exe "${BUILD_NAV}"; check_exe "${REORDER}"
 echo "Dataset:"
-check_file "${BASE_DATA}"; check_file "${QUERY}"
+check_file "${BASE_DATA}"; check_file "${QUERY}"; check_file "${ORIG_GT}"
 
 [ "${MISSING}" -gt 0 ] && { echo ""; echo "ERROR: ${MISSING} file(s) missing. Aborting."; exit 1; }
 echo "All checks passed. Starting pipeline."
@@ -220,7 +225,7 @@ else
     echo "    --query_file ${QUERY} \\"
     echo "    --gt_file ${LAANN_PREFIX}_gt.bin \\"
     echo "    --K 100 \\"
-    echo "    --id_map_file ${LAANN_PREFIX}_new_to_old_ids_map.bin \\"
+    echo "    --id_map_file ${LAANN_PREFIX}_original_to_new_ids_map.bin \\"
     echo "    --vamana_gt_file ${ORIG_GT} \\"
     echo "    --skip_knn"
     FINAL_PREFIX="${LAANN_PREFIX}"

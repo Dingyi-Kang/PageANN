@@ -2,7 +2,7 @@
 # Search PageANN index on SIFT1M
 #
 # Run build_pageann_sift1m.sh first, then set INDEX_PREFIX below.
-# Run from the DynaANN root:
+# Run from the repository root:
 #   bash sift1M/search_pageann_sift1m.sh
 
 set -euo pipefail

@@ -9,7 +9,7 @@
 #   4. Translate ground truth to PageANN IDs (PageANN renumbers nodes, so the
 #      original sift_groundtruth.bin cannot be used for recall directly)
 #
-# Run from the DynaANN root:
+# Run from the repository root:
 #   bash sift1M/build_pageann_sift1m.sh
 
 set -euo pipefail

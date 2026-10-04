@@ -137,7 +137,7 @@ Use `apps/utils/reorder_pages_by_frequency` to physically reorder disk pages by 
 | `--data_bin` | Dataset path |
 | `--sample_ratio` | Fraction of dataset used to profile page visit frequency (default: 0.01) |
 | `--orig_pq_compressed_file` | PQ compressed vectors from the Vamana build |
-| `--orig_gt_file` | Original ground truth from Step 1 — will be remapped |
+| `--orig_gt_file` | Original ground truth for the query set (original vector IDs; e.g. the dataset's provided GT or `compute_groundtruth` output — `build_vamana_disk_index` does not produce one) — will be remapped |
 
 ```bash
 ./build/apps/utils/reorder_pages_by_frequency \
@@ -152,7 +152,7 @@ Use `apps/utils/reorder_pages_by_frequency` to physically reorder disk pages by 
 
 ### Path B — Without page reordering
 
-If you skip `reorder_pages_by_frequency`, use `apps/utils/compute_groundtruth` with `--skip_knn` to remap the existing Vamana GT IDs to the page-grouped ordering using the `_new_to_old_ids_map.bin` produced by `generate_laann_graph`. This is fast — no KNN recomputation.
+If you skip `reorder_pages_by_frequency`, use `apps/utils/compute_groundtruth` with `--skip_knn` to remap the existing Vamana GT IDs to the page-grouped ordering using the `_original_to_new_ids_map.bin` produced by `generate_laann_graph`. This is fast — no KNN recomputation. Do not use `_new_to_old_ids_map.bin` here: it is the inverse mapping, and recall will be ~0.
 
 | | Value |
 |---|---|
@@ -165,7 +165,7 @@ If you skip `reorder_pages_by_frequency`, use `apps/utils/compute_groundtruth` w
 | `--query_file` | Query vectors binary file |
 | `--gt_file` | Output path for the remapped ground truth |
 | `--K` | Number of ground truth neighbors per query |
-| `--id_map_file` | `_new_to_old_ids_map.bin` from `generate_laann_graph` — maps original vector IDs to page-grouped IDs |
+| `--id_map_file` | `_original_to_new_ids_map.bin` from `generate_laann_graph` — maps original vector IDs to page-grouped IDs |
 | `--vamana_gt_file` | Original Vamana ground truth to remap |
 | `--skip_knn` | Skip KNN recomputation and only remap IDs — requires `--vamana_gt_file` and `--id_map_file` |
 
@@ -177,7 +177,7 @@ If you skip `reorder_pages_by_frequency`, use `apps/utils/compute_groundtruth` w
   --query_file ~/sift100m/query.public.10K.u8bin \
   --gt_file /mnt/nvme/sift100m/LAANN/laann_gt.bin \
   --K 100 \
-  --id_map_file /mnt/nvme/sift100m/LAANN/vamana_sift100M_R25_L150_PQ20_MGD450_LAANN_new_to_old_ids_map.bin \
+  --id_map_file /mnt/nvme/sift100m/LAANN/vamana_sift100M_R25_L150_PQ20_MGD450_LAANN_original_to_new_ids_map.bin \
   --vamana_gt_file /mnt/nvme/sift100m/diskann/vamana_sift100M_R25_L150_PQ20_gt.bin \
   --skip_knn
 ```

@@ -9,7 +9,7 @@
 #   4. Build lightweight in-memory nav graph
 #   5. Reorder pages by frequency + remap ground truth (fsort)
 #
-# Run from the DynaANN root:
+# Run from the repository root:
 #   bash sift1M/build_laann_sift1m.sh
 
 set -euo pipefail

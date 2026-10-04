@@ -13,7 +13,7 @@ set -euo pipefail
 # CONFIGURE
 # ============================================================
 
-BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/DynaANN/build")"
+BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/PageANN/build")"
 
 # Index prefix produced by build_pageann_index.sh
 INDEX_PREFIX="/path/to/PageANN/vamana_R<R>_L<L>_PQ<P>_PGD<N>_PageANN"

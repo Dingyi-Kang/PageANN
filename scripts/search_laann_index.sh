@@ -13,7 +13,7 @@ set -euo pipefail
 # CONFIGURE
 # ============================================================
 
-BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/DynaANN/build")"
+BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/PageANN/build")"
 
 # Index (fsort prefix produced by build_laann_index.sh)
 INDEX_PREFIX="/path/to/LAANN/vamana_<dataset>_R<R>_L<L>_PQ<P>_MGD<M>_LAANN_fsort"

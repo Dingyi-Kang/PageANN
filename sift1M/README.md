@@ -16,7 +16,7 @@ SIFT1M is a standard ANN benchmark dataset of 1 million 128-dimensional float ve
 Download the three files from HuggingFace and place them in this directory (`sift1M/`):
 
 ```bash
-cd ~/DynaANN/sift1M
+cd sift1M   # from the repository root
 
 wget https://huggingface.co/datasets/qbo-odp/sift1m/resolve/main/sift_base.fvecs
 wget https://huggingface.co/datasets/qbo-odp/sift1m/resolve/main/sift_query.fvecs
@@ -45,7 +45,7 @@ LAANN uses a simple binary format: an 8-byte header (`num_points`, `num_dims` as
 
 ## Building and Searching with LAANN
 
-Use the provided scripts (run from the DynaANN root directory):
+Use the provided scripts (run from the repository root):
 
 ```bash
 # Build the LAANN index

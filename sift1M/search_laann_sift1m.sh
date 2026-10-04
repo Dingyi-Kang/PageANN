@@ -2,7 +2,7 @@
 # Search LAANN index on SIFT1M
 #
 # Run build_laann_sift1m.sh first, then set INDEX_PREFIX below.
-# Run from the DynaANN root:
+# Run from the repository root:
 #   bash sift1M/search_laann_sift1m.sh
 
 set -euo pipefail
@@ -44,9 +44,11 @@ echo "=== Pre-flight check ==="
 [ -x "${SEARCH}" ] || { echo "ERROR: search_disk_index not found at ${SEARCH}"; exit 1; }
 [ -f "${INDEX_PREFIX}.index" ] || { echo "ERROR: index not found: ${INDEX_PREFIX}.index"; echo "  Run build_laann_sift1m.sh first and update INDEX_PREFIX in this script."; exit 1; }
 [ -f "${QUERY_FILE}" ] || { echo "ERROR: query file not found: ${QUERY_FILE}"; exit 1; }
+[ -f "${GT_FILE}" ] || { echo "ERROR: ground truth not found: ${GT_FILE}"; echo "  Run build_laann_sift1m.sh (step 5 writes the remapped ground truth)."; exit 1; }
 echo "  OK  search_disk_index"
 echo "  OK  ${INDEX_PREFIX}.index"
 echo "  OK  ${QUERY_FILE}"
+echo "  OK  ${GT_FILE}"
 
 mkdir -p "$(dirname "${LOG_FILE}")"
 echo ""

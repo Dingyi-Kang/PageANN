@@ -3,7 +3,11 @@
 # Builds a nav graph using 100000 evenly-distributed pages out of ~166667 total,
 # then runs search and prints recall + latency.
 #
-# Run from the DynaANN root:
+# WARNING: this overwrites <index>_nav_graph.index of the LAANN demo index with the
+# subsampled nav graph. Re-run build_laann_sift1m.sh afterwards to restore the default
+# one-sample-per-page nav graph used by search_laann_sift1m.sh.
+#
+# Run from the repository root:
 #   bash sift1M/test_nav_page_sampling.sh
 
 set -euo pipefail

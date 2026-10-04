@@ -18,7 +18,7 @@ set -euo pipefail
 # CONFIGURE — fill in these paths and parameters
 # ============================================================
 
-BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/DynaANN/build")"
+BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/PageANN/build")"
 
 # Where to write the Vamana index and the finished PageANN index
 VAMANA_OUTPUT_DIR="/mnt/nvme/<dataset>/diskann"
@@ -69,11 +69,16 @@ ENABLE_SPARE_FILL=true
 #
 # generate_page_graph reassigns vector IDs when grouping vectors into pages,
 # making the original Vamana ground truth invalid for the PageANN index.
-# Step 4 remaps the GT using the id_map_file produced by generate_page_graph.
+# Step 4 remaps the GT using _original_to_new_ids_map.bin produced by generate_page_graph.
 #
 # GT_K: number of nearest neighbors in the ground truth file (typically 100)
 GT_K=100
-ORIG_GT="${VAMANA_PREFIX}_gt.bin"   # ground truth produced by build_vamana_disk_index
+# ORIG_GT: ground truth for QUERY against BASE_DATA, using ORIGINAL vector IDs
+#   (bin format: [npts u32][K u32][ids u32...][dists f32...]). build_vamana_disk_index
+#   does not produce it. Use the dataset's provided GT, or compute it with:
+#     ./build/apps/utils/compute_groundtruth --data_type <type> --dist_fn <fn> \
+#       --base_file <base.bin> --query_file <query.bin> --gt_file <out_gt> --K 100
+ORIG_GT="/path/to/original_gt.bin"
 
 # build_pageann_nav_graph params
 NAV_R=23
@@ -114,7 +119,7 @@ check_exe()  { [ -x "$1" ] && echo "  OK      $1" || { echo "  MISSING $1"; MISS
 echo "Binaries:"
 check_exe "${BUILD_VAMANA}"; check_exe "${GEN_PAGE}"; check_exe "${COMPUTE_GT}"; check_exe "${BUILD_NAV}"
 echo "Dataset:"
-check_file "${BASE_DATA}"; check_file "${QUERY}"
+check_file "${BASE_DATA}"; check_file "${QUERY}"; check_file "${ORIG_GT}"
 
 [ "${MISSING}" -gt 0 ] && { echo ""; echo "ERROR: ${MISSING} file(s) missing. Aborting."; exit 1; }
 echo "All checks passed. Starting pipeline."
@@ -182,7 +187,9 @@ echo "Detected PageANN prefix: ${PAGEANN_PREFIX}"
 # ---- Step 4: remap ground truth ----
 # generate_page_graph reassigns vector IDs, so the Vamana GT must be remapped.
 PAGEANN_GT="${PAGEANN_PREFIX}_gt.bin"
-ID_MAP="${PAGEANN_PREFIX}_new_to_old_ids_map.bin"
+# Must be original_to_new: compute_groundtruth maps each original GT ID to its new ID.
+# (_new_to_old_ids_map.bin is the inverse and gives ~0 recall.)
+ID_MAP="${PAGEANN_PREFIX}_original_to_new_ids_map.bin"
 
 [ -f "${ID_MAP}" ] || { echo "ERROR: ID map not found: ${ID_MAP}"; exit 1; }
 

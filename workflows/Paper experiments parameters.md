@@ -19,8 +19,8 @@ This document contains the exact parameters used in our paper experiments to rep
 | K (neighbors returned) | 10 |
 | W (beam width) | 5 |
 | T (query threads) | 16 (throughput); also sweep T ∈ {2, 4, 8} |
-| Spike ratio α (`--beam_spike_ratio`) | 0.25 |
-| Decay ratio β (`--decay_ratio`) | 0.95 |
+| Spike ratio α (`--beamwidth_spike_ratio`) | 0.25 |
+| Decay ratio β (`--beam_decay_ratio`) | 0.95 |
 | Nav graph search L (`--nav_L`) | 100 |
 | Distance metric | L2 |
 
@@ -67,16 +67,16 @@ This document contains the exact parameters used in our paper experiments to rep
 ./build/apps/search_disk_index \
   --data_type uint8 --dist_fn l2 \
   --index_path_prefix ~/sift100m/LAANN/vamana_sift100M_R25_L150_PQ20_MGD450_LAANN_fsort \
-  --disk_file_path   ~/sift100m/LAANN/vamana_sift100M_R25_L150_PQ20_MGD450_LAANN_fsort.index \
-  --mem_index_path   ~/sift100m/LAANN/MEM_R_24_L_150_ALPHA_1.2_MEM_USE_FREQ0_RANDOM_RATE0.005_FREQ_RATE0.01/_index \
   --query_file ~/sift100m/query.public.10K.u8bin \
-  --gt_file    ~/sift100m/sift100m_gt_K100 \
-  --result_path ~/sift100m/results/ \
+  --gt_file    ~/sift100m/LAANN/vamana_sift100M_R25_L150_PQ20_MGD450_LAANN_fsort_gt.bin \
   -K 10 -L 60 60 60 60 60 -W 5 -T 16 \
-  --use_page_search 1 \
+  --use_laann \
   --cache_ratio 0.172 \
-  --beam_spike_ratio 0.25 --decay_ratio 0.95 --nav_L 100
+  --beamwidth_spike_ratio 0.25 --beam_decay_ratio 0.95 --nav_L 100
 ```
+
+> **Note:** the nav graph is loaded automatically from `<index_path_prefix>_nav_graph.index`, and `--gt_file` must be the remapped ground truth `<index_path_prefix>_gt.bin` written by `reorder_pages_by_frequency` (LAANN renumbers vectors, so the original dataset GT gives ~0 recall).
+
 
 ---
 
@@ -102,15 +102,12 @@ This document contains the exact parameters used in our paper experiments to rep
 ./build/apps/search_disk_index \
   --data_type int8 --dist_fn l2 \
   --index_path_prefix ~/spacev100m/LAANN/vamana_spacev100M_R25_L150_PQ18_MGD_LAANN_fsort \
-  --disk_file_path   ~/spacev100m/LAANN/vamana_spacev100M_R25_L150_PQ18_MGD_LAANN_fsort.index \
-  --mem_index_path   ~/spacev100m/LAANN/MEM_R_24_L_150_ALPHA_1.2_MEM_USE_FREQ0_RANDOM_RATE0.005_FREQ_RATE0.01/_index \
   --query_file ~/spacev100m/query.i8bin \
-  --gt_file    ~/spacev100m/spacev100m_gt_K100 \
-  --result_path ~/spacev100m/results/ \
+  --gt_file    ~/spacev100m/LAANN/vamana_spacev100M_R25_L150_PQ18_MGD_LAANN_fsort_gt.bin \
   -K 10 -L 60 60 60 60 60 -W 5 -T 16 \
-  --use_page_search 1 \
+  --use_laann \
   --cache_ratio 0.172 \
-  --beam_spike_ratio 0.25 --decay_ratio 0.95 --nav_L 100
+  --beamwidth_spike_ratio 0.25 --beam_decay_ratio 0.95 --nav_L 100
 ```
 
 ---
@@ -155,15 +152,12 @@ Starling and MARGO excluded (exceed memory capacity).
 ./build/apps/search_disk_index \
   --data_type uint8 --dist_fn l2 \
   --index_path_prefix ~/sift1b/LAANN/vamana_sift1B_R25_L150_PQ20_MGD_LAANN_fsort \
-  --disk_file_path   ~/sift1b/LAANN/vamana_sift1B_R25_L150_PQ20_MGD_LAANN_fsort.index \
-  --mem_index_path   ~/sift1b/LAANN/MEM_R_24_L_150_ALPHA_1.2_MEM_USE_FREQ0_RANDOM_RATE0.005_FREQ_RATE0.01/_index \
   --query_file ~/sift1b/query.public.10K.u8bin \
-  --gt_file    ~/sift1b/sift1b_gt_K100 \
-  --result_path ~/sift1b/results/ \
+  --gt_file    ~/sift1b/LAANN/vamana_sift1B_R25_L150_PQ20_MGD_LAANN_fsort_gt.bin \
   -K 10 -L 60 60 60 60 60 -W 5 -T 16 \
-  --use_page_search 1 \
+  --use_laann \
   --cache_ratio 0.05 \
-  --beam_spike_ratio 0.25 --decay_ratio 0.95 --nav_L 100
+  --beamwidth_spike_ratio 0.25 --beam_decay_ratio 0.95 --nav_L 100
 ```
 
 ---
@@ -188,15 +182,12 @@ Starling and MARGO excluded (exceed memory capacity).
 ./build/apps/search_disk_index \
   --data_type int8 --dist_fn l2 \
   --index_path_prefix ~/spacev1b/LAANN/vamana_spacev1B_R25_L150_PQ21_MGD_LAANN_fsort \
-  --disk_file_path   ~/spacev1b/LAANN/vamana_spacev1B_R25_L150_PQ21_MGD_LAANN_fsort.index \
-  --mem_index_path   ~/spacev1b/LAANN/MEM_R_24_L_150_ALPHA_1.2_MEM_USE_FREQ0_RANDOM_RATE0.005_FREQ_RATE0.01/_index \
   --query_file ~/spacev1b/query.i8bin \
-  --gt_file    ~/spacev1b/spacev1b_gt_K100 \
-  --result_path ~/spacev1b/results/ \
+  --gt_file    ~/spacev1b/LAANN/vamana_spacev1B_R25_L150_PQ21_MGD_LAANN_fsort_gt.bin \
   -K 10 -L 60 60 60 60 60 -W 5 -T 16 \
-  --use_page_search 1 \
+  --use_laann \
   --cache_ratio 0.05 \
-  --beam_spike_ratio 0.25 --decay_ratio 0.95 --nav_L 100
+  --beamwidth_spike_ratio 0.25 --beam_decay_ratio 0.95 --nav_L 100
 ```
 
 ---
