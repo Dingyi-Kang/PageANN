@@ -149,7 +149,7 @@ Outputs: `<output_prefix>_nav_graph.index` and `<output_prefix>_nav_data.bin`.
 
 ## Step 5: Compute Ground Truth
 
-Use `apps/utils/compute_groundtruth` to generate ground truth for recall evaluation. PageANN remaps vector IDs when grouping into pages, so the original Vamana GT must be remapped using the `--id_map_file` produced by `generate_page_graph`.
+Use `apps/utils/compute_groundtruth` to generate ground truth for recall evaluation. PageANN remaps vector IDs when grouping into pages, so the original Vamana GT must be remapped using the `_original_to_new_ids_map.bin` produced by `generate_page_graph` (pass it as `--id_map_file`). Do not use `_new_to_old_ids_map.bin` here: it is the inverse mapping, and recall will be ~0.
 
 **Fast path — remap existing Vamana GT (no KNN recomputation):**
 ```bash
@@ -160,7 +160,7 @@ Use `apps/utils/compute_groundtruth` to generate ground truth for recall evaluat
   --query_file ~/sift100m/query.public.10K.u8bin \
   --gt_file /mnt/nvme/sift100m/PageANN/gt_pageann_K100.bin \
   --K 100 \
-  --id_map_file /mnt/nvme/sift100m/PageANN/vamana_sift100M_R25_L150_PQ20_PGD450_PageANN_new_to_old_ids_map.bin \
+  --id_map_file /mnt/nvme/sift100m/PageANN/vamana_sift100M_R25_L150_PQ20_PGD450_PageANN_original_to_new_ids_map.bin \
   --vamana_gt_file /mnt/nvme/sift100m/diskann/vamana_sift100M_R25_L150_PQ20_gt.bin \
   --skip_knn
 ```
