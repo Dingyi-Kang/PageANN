@@ -1,92 +1,69 @@
-# PageANN Paper Experiment Parameters
+# PageANN Paper Experiment Parameters (FAST '27)
 
-This document contains the exact parameters used in the PageANN paper experiments.
+Parameters used for the PageANN results in the FAST '27 paper. Table 3 (100M-scale datasets, about 40% memory budget, Recall@10 = 0.9) is the main result reproduced by the artifact.
 
 ---
 
 ## Common Search Parameters
 
-| Parameter | Value |
-|---|---|
-| K (neighbors returned) | 10 |
-| W (beam width) | 5 |
-| T (query threads) | 16 (throughput); also sweep T ∈ {2, 4, 8} |
-| Nav graph search L (`--nav_L`) | 10 |
-| Distance metric | L2 |
+| Parameter | Flag | Value |
+|---|---|---|
+| Neighbors returned | `-K` | 10 |
+| Beamwidth | `-W` | 5 |
+| Query threads | `-T` | 16 (thread sweep: 1, 2, 4, 8, 16) |
+| Nav graph search list | `--nav_L` | 10 |
+| Distance | `--dist_fn` | `l2` |
+| Repeats per configuration | | 5 |
 
-## Memory Budget Categories
+## 100M-Scale Datasets (Table 3, about 40% memory budget)
 
-- **0%**: Minimal (0.06 GB — minimum for program to run)
-- **10%**: ~10% of dataset size
-- **20%**: ~20% of dataset size
-- **30%**: ~30% of dataset size
+### Build parameters
 
-**System requirements:**
-- **PageANN**: All memory budgets (0%, 10%, 20%, 30%)
-- **DiskANN & Starling**: At least 10%
-- **PipeANN & SPANN**: ≥ 30%
+| Dataset | Type | Vamana `-R` | `-L` | PQ chunks | Vectors/page | Index prefix |
+|---|---|---|---|---|---|---|
+| SIFT100M | uint8 | 25 | 150 | 20 | 18 | `vamana_sift100M_R25_L150_PQ20_PGD447_PageANN` |
+| SPACEV100M | int8 | 26 | 150 | 18 | 20 | `vamana_spacev100M_R26_L150_PQ18_PGD523_PageANN` |
+| DEEP100M | float | 31 | 150 | 60 | 8 | `vamana_deep100M_R31_L150_PQ60_PGD255_PageANN` |
 
----
+`PGD<N>` in the prefix is the maximum page-graph degree (neighbors per page), not the number of vectors per page.
 
-## SIFT100M (uint8 × 128)
+Navigation graph: one sampled vector per page (`build_pageann_nav_graph --samples_per_page 1`, the default), max degree `-R 24`.
 
-**Memory Budget Mapping:** 0% = 0.06 GB · 10% = 1.2 GB · 20% = 2.4 GB · 30% = 3.6 GB
+### Search parameters
 
-| System | Budget | R | PQ Chunks | L | Vectors/Page |
+| Dataset | `--num_pages_to_cache` | L sweep (`-L`) | L for the thread sweep |
+|---|---|---|---|
+| SIFT100M | 440000 | 28 33 38 43 48 53 58 63 68 73 78 83 88 93 98 103 108 113 118 123 | 73 |
+| SPACEV100M | 270000 | 13 17 21 25 29 34 38 42 46 50 51 54 58 62 66 70 75 79 83 87 91 | 51 |
+| DEEP100M | 910000 | 10 15 19 24 29 34 37 38 43 48 53 57 62 67 72 76 81 86 91 95 100 | not run |
+
+Table 3 reports, for each dataset, the L whose Recall@10 is closest to 0.9, averaged over the 5 runs: L = 68 (SIFT100M), 50 (SPACEV100M), 38 (DEEP100M).
+
+Memory used per dataset: all PQ codes, the navigation graph, and the cached pages.
+
+### Example: SIFT100M
+
+```bash
+./build/apps/search_disk_index \
+  --data_type uint8 --dist_fn l2 \
+  --index_path_prefix <dir>/vamana_sift100M_R25_L150_PQ20_PGD447_PageANN \
+  --query_file <dir>/query.public.10K.u8bin \
+  --gt_file <dir>/vamana_sift100M_R25_L150_PQ20_PGD447_PageANN_gt \
+  -K 10 -W 5 -T 16 --nav_L 10 \
+  --num_pages_to_cache 440000 \
+  -L 28 33 38 43 48 53 58 63 68 73 78 83 88 93 98 103 108 113 118 123
+```
+
+## Billion-Scale Datasets (about 20% memory budget)
+
+| Dataset | Type | Vamana `-R` | `-L` | PQ chunks | Vectors/page |
 |---|---|---|---|---|---|
-| PageANN | 0% | 28 | 12 | 150 | 7 |
-| PageANN | 10% | 28 | 20 | 150 | 7 |
-| PageANN | 20% | 25 | 20 | 150 | 18 |
-| PageANN | 30% | 25 | 20 | 150 | 18 |
-| DiskANN | 10–30% | 23 | 12–20 | 150 | — |
-| Starling | 10–30% | 23 | 12–20 | 150 | 18 |
-| PipeANN | >30% | 23 | 20 | 150 | 18 |
-
----
-
-## SPACEV100M (int8 × 100)
-
-**Memory Budget Mapping:** 0% = 0.06 GB · 10% = 1 GB · 20% = 2 GB · 30% = 3 GB
-
-| System | Budget | R | PQ Chunks | L | Vectors/Page |
-|---|---|---|---|---|---|
-| PageANN | 0% | 25 | 12 | 150 | 8 |
-| PageANN | 10–30% | 26 | 18 | 150 | 8–20 |
-| DiskANN | 10–30% | 25 | 10–18 | 150 | — |
-| Starling | 10–30% | 25 | 10–18 | 150 | 20 |
-| PipeANN | >30% | 25 | 18 | 150 | 20 |
-
----
-
-## DEEP100M (float × 96)
-
-**Memory Budget Mapping:** 10% = 3.6 GB · 20% = 7.2 GB · 30% = 10.8 GB
-
-| System | Budget | R | PQ Chunks | L | Vectors/Page |
-|---|---|---|---|---|---|
-| PageANN | 10–30% | 31 | 38–60 | 150 | 8 |
-| DiskANN | 10–30% | 31 | 38–60 | 150 | — |
-| Starling | 10–30% | 31 | 38–60 | 150 | 8 |
-| PipeANN | >30% | 31 | 60 | 150 | 8 |
-
----
-
-## SPACEV1B / SIFT1B
-
-| System | Budget | R | PQ Chunks | L | Vectors/Page |
-|---|---|---|---|---|---|
-| PageANN SPACEV1B | 20% | 25 | 21 | 150 | 20 |
-| PageANN SIFT1B | 20% | 24 | 20 | 150 | 18 |
-| DiskANN SIFT1B | 20% | 23 | 20 | 150 | 18 |
-
----
+| SIFT1B | uint8 | TODO | 150 | 21 | 18 |
+| SPACEV1B | int8 | 25 | 150 | 21 | 20 |
 
 ## Notes
 
-- **W**: Beamwidth = 5 for all experiments
-- **T**: Threads = 16 for all throughput experiments
-- **K**: 10 nearest neighbors retrieved in all experiments
-- All experiments use L2 distance metric
-- **cache_ratio**: fraction of dataset cached in DRAM at search time
-- **enable_spare_fill**: all PageANN disk indexes were built with spare-space filling enabled (the default). To disable: `--enable_spare_fill false` in `generate_page_graph`.
-- Monitor and cap memory usage with: `sudo systemd-run --scope -p MemoryMax=6G ./build/apps/search_disk_index ...`
+- All PageANN disk indexes were built with spare-space filling enabled (`--enable_spare_fill`, the default).
+- The ground truth must be remapped to PageANN IDs (`<prefix>_gt`); see `workflows/PageANN_usage.md`.
+- The page cache is chosen by profiling `<prefix>_sample_data.bin`, which `generate_page_graph` copies from the Vamana build.
+- To cap memory: `sudo systemd-run --scope -p MemoryMax=<budget> ./build/apps/search_disk_index ...`

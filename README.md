@@ -4,6 +4,9 @@
 
 This repository also contains **LAANN**, a follow-up system that extends PageANN with I/O-aware look-ahead search. See [LAANN](#laann) after the PageANN sections.
 
+- **PageANN** appears at USENIX FAST '27 (code: tag `pageann-fast27`). Artifact evaluation guide: [ARTIFACT_EVALUATION.md](ARTIFACT_EVALUATION.md).
+- **LAANN** appears at IEEE HPCA '27 (code: tag `laann-hpca27-ae`).
+
 **Contents**
 - [PageANN](#pageann)
   - [About](#about) · [Disk Index Format](#disk-index-format) · [Performance](#performance) · [Building](#building) · [Quick Demo: SIFT1M](#quick-demo-sift1m) · [Usage](#usage) · [Key Tools](#key-tools) · [Citation](#citation)
@@ -94,6 +97,15 @@ With the default parameters (20% page cache, T=16), Recall@10 is about 99.3% at 
 
 See **[sift1M/build_pageann_sift1m.sh](sift1M/build_pageann_sift1m.sh)** and **[sift1M/search_pageann_sift1m.sh](sift1M/search_pageann_sift1m.sh)** for full parameter details.
 
+### Compatibility
+
+Build PageANN's navigation graph (`<index_prefix>_nav_graph.index`) with this
+repository. Do not reuse a navigation graph built by the standalone LAANN
+repository or by an earlier version of this repository; it can give wrong
+results. To fix it, rebuild only the navigation graph with
+`apps/utils/build_pageann_nav_graph` (Step 4 of `workflows/PageANN_usage.md`).
+Other index files can be kept.
+
 ## Usage
 
 - **[PageANN Usage Guide](workflows/PageANN_usage.md)**: Complete workflow for building and searching PageANN indexes
@@ -121,7 +133,7 @@ If you use PageANN, please cite:
 ```bibtex
 @article{kang2025scalable,
   title={Scalable Disk-Based Approximate Nearest Neighbor Search with Page-Aligned Graph},
-  author={Kang, Dingyi and Jiang, Dongming and Yang, Hanshen and Liu, Hang and Li, Bingzhe},
+  author={Kang, Dingyi and Jiang, Dongming and Yang, Haoshen and Liu, Hang and Li, Bingzhe},
   journal={arXiv preprint arXiv:2509.25487},
   year={2025}
 }
@@ -226,7 +238,7 @@ Both PageANN and LAANN are built on top of Microsoft Research's DiskANN:
 ## Authors
 
 **PageANN** ([arXiv:2509.25487](https://arxiv.org/abs/2509.25487)):  
-Dingyi Kang, Dongming Jiang, Hanshen Yang, Hang Liu, Bingzhe Li — University of Texas at Dallas
+Dingyi Kang, Dongming Jiang, Bingzhe Li (University of Texas at Dallas); Haoshen Yang, Hang Liu (Rutgers University)
 
 **LAANN** ([arXiv:2606.02784](https://arxiv.org/abs/2606.02784)):  
 Dingyi Kang, Juncheng Yang (Harvard University), Bingzhe Li — University of Texas at Dallas

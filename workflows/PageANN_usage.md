@@ -94,11 +94,14 @@ Use `apps/generate_page_graph` to convert the Vamana index into PageANN's page-a
 # --enable_spare_fill is true by default; pass --enable_spare_fill false to disable
 ```
 
-Output prefix follows the pattern `<vamana_prefix>_PGD<N>_PageANN` where N = vectors per page.
+Output prefix follows the pattern `<vamana_prefix>_PGD<N>_PageANN`, where N is the maximum page-graph degree (neighbors per page).
 
 ---
 
 ## Step 4: Build In-Memory Nav Graph
+
+> **Note:** do not reuse a navigation graph built by the standalone LAANN
+> repository or an earlier version of this repository. Rebuild it with this tool.
 
 Use `apps/utils/build_pageann_nav_graph` to build an in-memory nav graph over sampled page vectors using full-precision distances. This graph seeds the disk search with high-quality starting candidates.
 

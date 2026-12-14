@@ -43,7 +43,8 @@ DIM=128                   # vector dimension
 # generate_page_graph reads the PQ files produced by the Vamana build and MUST
 # receive the same PQ_CHUNKS value. Passing a mismatched value causes a build error.
 # To target a specific PQ size, adjust B: B_GB = target_chunks × N_points / 1024³
-PQ_CHUNKS=$(python3 -c "import math; print(min(${DIM}, math.floor(${VAMANA_B}*1024**3/${N_POINTS})))")
+# Mirrors get_memory_budget(): 0.25 GB is reserved for caching when B - 0.25 > 1 GB
+PQ_CHUNKS=$(python3 -c "import math; b=${VAMANA_B}; b=b-0.25 if b-0.25>1.0 else b; print(min(${DIM}, math.floor(b*1024**3/${N_POINTS})))")
 
 # Derived Vamana prefix (output of Step 1, input to Step 2)
 VAMANA_PREFIX="${VAMANA_OUTPUT_DIR}/vamana_R${VAMANA_R}_L${VAMANA_L}_PQ${PQ_CHUNKS}"

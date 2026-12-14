@@ -53,7 +53,8 @@ DIM=128
 
 # PQ_CHUNKS: derived the same way as build_vamana_disk_index:
 #   PQ_CHUNKS = min(dim, floor(B_bytes / N_points))
-PQ_CHUNKS=$(python3 -c "import math; print(min(${DIM}, math.floor(${VAMANA_B}*1024**3/${N_POINTS})))")
+# Mirrors get_memory_budget(): 0.25 GB is reserved for caching when B - 0.25 > 1 GB
+PQ_CHUNKS=$(python3 -c "import math; b=${VAMANA_B}; b=b-0.25 if b-0.25>1.0 else b; print(min(${DIM}, math.floor(b*1024**3/${N_POINTS})))")
 echo "Derived PQ_CHUNKS=${PQ_CHUNKS} from B=${VAMANA_B} GB, N=${N_POINTS}, dim=${DIM}"
 VAMANA_PREFIX="${INDEX_DIR}/vamana_sift1M_R${VAMANA_R}_L${VAMANA_L}_PQ${PQ_CHUNKS}"
 

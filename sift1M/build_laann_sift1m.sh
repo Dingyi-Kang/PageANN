@@ -58,7 +58,8 @@ DIM=128
 # generate_laann_graph MUST use the same value — they share the PQ files.
 # To target ~20% of original byte size (512 bytes/vector): ~102 chunks → set B≈0.10 GB.
 # Here we use B=0.5 → PQ_CHUNKS=128 (25% of 512 bytes), which is fine for demo.
-PQ_CHUNKS=$(python3 -c "import math; print(min(${DIM}, math.floor(${VAMANA_B}*1024**3/${N_POINTS})))")
+# Mirrors get_memory_budget(): 0.25 GB is reserved for caching when B - 0.25 > 1 GB
+PQ_CHUNKS=$(python3 -c "import math; b=${VAMANA_B}; b=b-0.25 if b-0.25>1.0 else b; print(min(${DIM}, math.floor(b*1024**3/${N_POINTS})))")
 echo "Derived PQ_CHUNKS=${PQ_CHUNKS} from B=${VAMANA_B} GB, N=${N_POINTS}, dim=${DIM}"
 VAMANA_PREFIX="${INDEX_DIR}/vamana_sift1M_R${VAMANA_R}_L${VAMANA_L}_PQ${PQ_CHUNKS}"
 

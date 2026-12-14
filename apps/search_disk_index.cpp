@@ -321,7 +321,6 @@ int search_pageann_disk_index(diskann::Metric &metric, const std::string &index_
                   << std::setw(12) << "CPU (us)"
                   << std::setw(12) << "Lat-IO(us)"
                   << std::setw(10) << "Mean IOs"
-                  << std::setw(12) << "Pool Pages"
                   << std::setw(8) << "Hops"
                   << std::setw(10) << "Nodes/Hop"
                   << std::setw(12) << "CacheHit%";
