@@ -1,17 +1,37 @@
+# PageANN and LAANN
+
+> 🎉 **News:** **PageANN** has been accepted to **USENIX FAST 2027**, and **LAANN** has been accepted to **IEEE HPCA 2027**!
+
+This repository contains two disk-based approximate nearest neighbor search (ANNS) systems for high-throughput vector search on SSDs. **LAANN** is built on **PageANN**; both share one codebase and are built together.
+
+| System | Idea | Venue | Paper | Code tag | Start here |
+|---|---|---|---|---|---|
+| **PageANN** | Page-aligned graph: one SSD page read delivers one complete graph node | USENIX FAST '27 | [arXiv](https://arxiv.org/abs/2509.25487) | `pageann-fast27` | [Quick Demo](#quick-demo-sift1m) · [Artifact evaluation](ARTIFACT_EVALUATION.md) |
+| **LAANN** | Extends PageANN with I/O-aware look-ahead search | IEEE HPCA '27 | [arXiv](https://arxiv.org/abs/2606.02784) | `laann-hpca27-ae` | [LAANN Demo](#laann-demo-sift1m) |
+
+Both systems use the same [Building](#building) steps. This README covers PageANN first, then LAANN.
+
+## Contents
+
+**Part 1: PageANN**
+- [About](#about) · [Disk Index Format](#disk-index-format) · [Performance](#performance)
+- [Building](#building) (shared by both systems)
+- [Quick Demo: SIFT1M](#quick-demo-sift1m) · [Compatibility](#compatibility)
+- [Usage](#usage) · [Key Tools](#key-tools) · [Citation](#citation)
+
+**Part 2: LAANN**
+- [Overview](#laann) · [Disk Index Format](#laann-disk-index-format) · [Key Differences from Prior Systems](#key-differences-from-prior-disk-based-anns-systems) · [Performance](#laann-performance)
+- [LAANN Demo: SIFT1M](#laann-demo-sift1m)
+- [Usage](#laann-usage) · [Tools](#laann-tools) · [Citation](#laann-citation)
+
+**Both systems**
+- [Credits](#credits) · [Authors](#authors) · [License](#license) · [Contributing](#contributing) · [Acknowledgments](#acknowledgments)
+
+---
+
 # PageANN
 
-**PageANN** is a disk-based approximate nearest neighbor search (ANNS) system built for high-throughput vector search on SSDs, using a page-aligned graph ([paper](https://arxiv.org/abs/2509.25487)).
-
-This repository also contains **LAANN**, a follow-up system that extends PageANN with I/O-aware look-ahead search. See [LAANN](#laann) after the PageANN sections.
-
-- **PageANN** appears at USENIX FAST '27 (code: tag `pageann-fast27`). Artifact evaluation guide: [ARTIFACT_EVALUATION.md](ARTIFACT_EVALUATION.md).
-- **LAANN** appears at IEEE HPCA '27 (code: tag `laann-hpca27-ae`).
-
-**Contents**
-- [PageANN](#pageann)
-  - [About](#about) · [Disk Index Format](#disk-index-format) · [Performance](#performance) · [Building](#building) · [Quick Demo: SIFT1M](#quick-demo-sift1m) · [Usage](#usage) · [Key Tools](#key-tools) · [Citation](#citation)
-- [LAANN](#laann)
-- [Credits](#credits) · [Authors](#authors) · [License](#license) · [Contributing](#contributing) · [Acknowledgments](#acknowledgments)
+**PageANN** is a disk-based ANNS system that uses a page-aligned graph ([paper](https://arxiv.org/abs/2509.25487)). Artifact evaluation guide for FAST '27: [ARTIFACT_EVALUATION.md](ARTIFACT_EVALUATION.md).
 
 ## About
 
