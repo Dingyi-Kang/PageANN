@@ -1,6 +1,6 @@
 # PageANN and LAANN
 
-**Artifacts:** PageANN (FAST '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25219687.svg)](https://doi.org/10.5281/zenodo.25219687) · LAANN (HPCA '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991885.svg)](https://doi.org/10.5281/zenodo.24991885)
+**Artifacts:** PageANN (FAST '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25219686.svg)](https://doi.org/10.5281/zenodo.25219686) · LAANN (HPCA '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991885.svg)](https://doi.org/10.5281/zenodo.24991885) · Datasets: [Hugging Face](https://huggingface.co/datasets/Dingy-Kang/PageANN-100M-datasets)
 
 > 🎉 **News:** **PageANN** has been accepted to **USENIX FAST 2027**, and **LAANN** has been accepted to **IEEE HPCA 2027**!
 

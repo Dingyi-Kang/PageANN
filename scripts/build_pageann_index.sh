@@ -11,6 +11,7 @@
 # Usage:
 #   Edit the CONFIGURE section below, then:
 #   bash scripts/build_pageann_index.sh
+#   (Each CONFIGURE value can also be set as an environment variable.)
 
 set -euo pipefail
 
@@ -21,22 +22,22 @@ set -euo pipefail
 BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../build" 2>/dev/null && pwd || echo "$HOME/PageANN/build")"
 
 # Where to write the Vamana index and the finished PageANN index
-VAMANA_OUTPUT_DIR="/mnt/nvme/<dataset>/diskann"
-PAGEANN_OUTPUT_DIR="/mnt/nvme/<dataset>/PageANN"
+VAMANA_OUTPUT_DIR="${VAMANA_OUTPUT_DIR:-/mnt/nvme/<dataset>/diskann}"
+PAGEANN_OUTPUT_DIR="${PAGEANN_OUTPUT_DIR:-/mnt/nvme/<dataset>/PageANN}"
 
 # Dataset
-DATA_TYPE="uint8"         # float | int8 | uint8
-DIST_FN="l2"              # l2 | cosine | mips
-BASE_DATA="/path/to/base.bin"
-QUERY="/path/to/query.bin"
+DATA_TYPE="${DATA_TYPE:-uint8}"         # float | int8 | uint8
+DIST_FN="${DIST_FN:-l2}"              # l2 | cosine | mips
+BASE_DATA="${BASE_DATA:-/path/to/base.bin}"
+QUERY="${QUERY:-/path/to/query.bin}"
 
 # build_vamana_disk_index params
-VAMANA_R=25               # max graph degree
-VAMANA_L=150              # build-time search list size
-VAMANA_B=5.95             # search-time memory budget in GB (0.5× dataset size)
-VAMANA_M=90               # build-time memory budget in GB
-N_POINTS=100000000        # number of vectors in the dataset
-DIM=128                   # vector dimension
+VAMANA_R="${VAMANA_R:-25}"               # max graph degree
+VAMANA_L="${VAMANA_L:-150}"              # build-time search list size
+VAMANA_B="${VAMANA_B:-5.95}"             # search-time memory budget in GB (0.5× dataset size)
+VAMANA_M="${VAMANA_M:-90}"               # build-time memory budget in GB
+N_POINTS="${N_POINTS:-100000000}"        # number of vectors in the dataset
+DIM="${DIM:-128}"                   # vector dimension
 
 # PQ_CHUNKS is derived from B — do NOT set it independently.
 # build_vamana_disk_index computes: PQ_CHUNKS = min(dim, floor(B_bytes / N_points))
@@ -59,12 +60,12 @@ MIN_DEGREE=${VAMANA_R}
 #
 # full_ooc: set true to minimise in-memory data structures during build.
 #   Use when build-time RAM is tight. Typical: false.
-FULL_OOC=false
+FULL_OOC="${FULL_OOC:-false}"
 #
 # enable_spare_fill: fill spare neighbor slots in each page using beam search.
 #   Default is true (recommended). Set false to skip filling and accept pages
 #   with fewer than the maximum number of neighbors.
-ENABLE_SPARE_FILL=true
+ENABLE_SPARE_FILL="${ENABLE_SPARE_FILL:-true}"
 
 # Ground truth remapping
 #
@@ -73,19 +74,19 @@ ENABLE_SPARE_FILL=true
 # Step 4 remaps the GT using _original_to_new_ids_map.bin produced by generate_page_graph.
 #
 # GT_K: number of nearest neighbors in the ground truth file (typically 100)
-GT_K=100
+GT_K="${GT_K:-100}"
 # ORIG_GT: ground truth for QUERY against BASE_DATA, using ORIGINAL vector IDs
 #   (bin format: [npts u32][K u32][ids u32...][dists f32...]). build_vamana_disk_index
 #   does not produce it. Use the dataset's provided GT, or compute it with:
 #     ./build/apps/utils/compute_groundtruth --data_type <type> --dist_fn <fn> \
 #       --base_file <base.bin> --query_file <query.bin> --gt_file <out_gt> --K 100
-ORIG_GT="/path/to/original_gt.bin"
+ORIG_GT="${ORIG_GT:-/path/to/original_gt.bin}"
 
 # build_pageann_nav_graph params
-NAV_R=23
-NAV_L=100
-NAV_ALPHA=1.2
-NAV_THREADS=16
+NAV_R="${NAV_R:-23}"
+NAV_L="${NAV_L:-100}"
+NAV_ALPHA="${NAV_ALPHA:-1.2}"
+NAV_THREADS="${NAV_THREADS:-16}"
 #
 # NAV_SAMPLES_PER_PAGE: number of vectors to sample from every page.
 #   Sampling order: top vector (index 0) first, then last, second-to-last, ...
@@ -95,8 +96,8 @@ NAV_THREADS=16
 # NAV_SAMPLED_PAGES: when set > 0, switches to page subsampling mode — sample
 #   exactly this many evenly distributed pages (1 vector each). Use when memory
 #   budget cannot fit one nav node per page.
-NAV_SAMPLES_PER_PAGE=1
-NAV_SAMPLED_PAGES=0   # 0 = use NAV_SAMPLES_PER_PAGE over all pages
+NAV_SAMPLES_PER_PAGE="${NAV_SAMPLES_PER_PAGE:-1}"
+NAV_SAMPLED_PAGES="${NAV_SAMPLED_PAGES:-0}"   # 0 = use NAV_SAMPLES_PER_PAGE over all pages
 
 # ============================================================
 # (nothing to edit below this line)
