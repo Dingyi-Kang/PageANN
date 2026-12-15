@@ -1,5 +1,7 @@
 # PageANN and LAANN
 
+**Artifacts:** PageANN (FAST '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25219687.svg)](https://doi.org/10.5281/zenodo.25219687) · LAANN (HPCA '27) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991885.svg)](https://doi.org/10.5281/zenodo.24991885)
+
 > 🎉 **News:** **PageANN** has been accepted to **USENIX FAST 2027**, and **LAANN** has been accepted to **IEEE HPCA 2027**!
 
 This repository contains two disk-based approximate nearest neighbor search (ANNS) systems for high-throughput vector search on SSDs. **LAANN** is built on **PageANN**; both share one codebase and are built together.

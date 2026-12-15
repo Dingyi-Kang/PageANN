@@ -2,6 +2,8 @@
 
 This guide is for the FAST '27 artifact evaluation of **"PageANN: Scalable I/O-Efficient Disk-Based Approximate Nearest Neighbor Search with Page-Aligned Graph"**. It reproduces PageANN's results in Table 3 of the paper: throughput, latency and mean I/Os at Recall@10 = 0.9 on three 100M-scale datasets with a memory budget of about 40% of the dataset size.
 
+**Availability:** the artifact is the tag `pageann-fast27` of https://github.com/Dingyi-Kang/PageANN, archived on Zenodo: [doi:10.5281/zenodo.25219687](https://doi.org/10.5281/zenodo.25219687).
+
 ## Claims
 
 | # | Claim | How to check |
